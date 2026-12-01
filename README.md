@@ -14,44 +14,44 @@ Consulte o guia de instalação do Vite+ em https://www.viteplus.dev/guide/ para
 
 1. Instale o Vite+ no PowerShell:
 
-   ~~~powershell
+   ```powershell
    irm https://vite.plus/ps1 | iex
-   ~~~
+   ```
 
    Feche e reabra o terminal e confira:
 
-   ~~~powershell
+   ```powershell
    vp --version
-   ~~~
+   ```
 
 2. Clone o projeto e instale as dependências:
 
-   ~~~powershell
+   ```powershell
    git clone https://github.com/iEmersao/rede-semeia.git
    cd rede-semeia
    vp install
-   ~~~
+   ```
 
 3. Inicie o MySQL e carregue o banco local. No cliente MySQL, a partir da pasta do projeto:
 
-   ~~~sql
+   ```sql
    SOURCE database/schema.sql;
    SOURCE database/seed.sql;
-   ~~~
+   ```
 
    **Atenção:** database/schema.sql apaga e recria o banco local rede_semeia. Nunca execute esse arquivo em um banco com dados que deseja preservar.
 
 4. Crie o arquivo local de ambiente:
 
-   ~~~powershell
+   ```powershell
    Copy-Item .env.example .env
-   ~~~
+   ```
 
 5. Configure a conta de administrador. Execute:
 
-   ~~~powershell
+   ```powershell
    npm run admin:hash
-   ~~~
+   ```
 
    Digite uma senha com pelo menos 12 caracteres no prompt oculto. O comando gera um hash scrypt e um segredo JWT aleatório. Copie os valores exibidos para .env, preencha ADMIN_EMAIL com o e-mail administrativo e ajuste DB_USER e DB_PASSWORD para o seu MySQL.
 
@@ -63,54 +63,54 @@ Abra dois terminais na pasta do projeto.
 
 Terminal 1 — API:
 
-~~~powershell
+```powershell
 vp run api
-~~~
+```
 
 Terminal 2 — frontend:
 
-~~~powershell
+```powershell
 vp dev
-~~~
+```
 
 Abra http://localhost:5173, entre pela opção **Área administrativa** e use o e-mail e a senha que configurou. Todas as telas e as rotas de dados exigem uma sessão administrativa.
 
 ## Funcionalidades
 
-| Rota da interface | Função |
-| --- | --- |
-| #/login | Login administrativo |
-| #/doadores | Lista, cadastra, edita e exclui doadores |
-| #/doacoes/nova | Registra uma doação com um ou mais itens |
-| #/doacoes | Consulta doações, doador, data e itens |
+| Rota da interface | Função                                   |
+| ----------------- | ---------------------------------------- |
+| #/login           | Login administrativo                     |
+| #/doadores        | Lista, cadastra, edita e exclui doadores |
+| #/doacoes/nova    | Registra uma doação com um ou mais itens |
+| #/doacoes         | Consulta doações, doador, data e itens   |
 
 A sessão usa JWT assinado no servidor, armazenado em cookie HttpOnly, SameSite=Strict e com validade de oito horas. A senha não é armazenada em texto claro: o servidor compara um hash scrypt. Após cinco tentativas inválidas do mesmo IP, o login é temporariamente bloqueado.
 
 ## API
 
-| Método e rota | Função |
-| --- | --- |
-| GET /api/health | Verifica API e conexão com o banco |
-| POST /api/admin/login | Inicia sessão administrativa |
-| GET /api/admin/me | Consulta a sessão atual |
-| POST /api/admin/logout | Encerra a sessão |
-| GET /api/doadores | Lista doadores (autenticado) |
-| POST /api/doadores | Cadastra doador (autenticado) |
-| PUT /api/doadores/:id | Atualiza doador (autenticado) |
-| DELETE /api/doadores/:id | Exclui doador (autenticado) |
-| GET /api/itens | Lista catálogo de itens (autenticado) |
-| GET /api/doacoes | Lista doações (autenticado) |
-| POST /api/doacoes | Registra doação (autenticado) |
+| Método e rota            | Função                                |
+| ------------------------ | ------------------------------------- |
+| GET /api/health          | Verifica API e conexão com o banco    |
+| POST /api/admin/login    | Inicia sessão administrativa          |
+| GET /api/admin/me        | Consulta a sessão atual               |
+| POST /api/admin/logout   | Encerra a sessão                      |
+| GET /api/doadores        | Lista doadores (autenticado)          |
+| POST /api/doadores       | Cadastra doador (autenticado)         |
+| PUT /api/doadores/:id    | Atualiza doador (autenticado)         |
+| DELETE /api/doadores/:id | Exclui doador (autenticado)           |
+| GET /api/itens           | Lista catálogo de itens (autenticado) |
+| GET /api/doacoes         | Lista doações (autenticado)           |
+| POST /api/doacoes        | Registra doação (autenticado)         |
 
 Exemplos de chamadas da API ficam em api.http. Para operações protegidas, faça login antes e mantenha o cookie de sessão no cliente REST.
 
 ## Testes e build
 
-~~~
+```
 npm test
 vp check
 vp build
-~~~
+```
 
 Em produção, o Express entrega os arquivos compilados de dist/ e escuta na porta fornecida por PORT.
 

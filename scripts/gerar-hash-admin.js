@@ -59,7 +59,9 @@ try {
   stdout.write("\nAdicione estas variáveis ao painel de hospedagem ou ao .env local:\n");
   stdout.write("ADMIN_PASSWORD_HASH=" + hash + "\n");
   stdout.write("JWT_SECRET=" + secret + "\n");
-  stdout.write("\nGuarde esses valores em um gerenciador de senhas. Eles não devem ir para o GitHub.\n");
+  stdout.write(
+    "\nGuarde esses valores em um gerenciador de senhas. Eles não devem ir para o GitHub.\n",
+  );
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
