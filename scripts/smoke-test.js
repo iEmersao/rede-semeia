@@ -4,6 +4,9 @@ import process from "node:process";
 
 const baseUrl = "http://127.0.0.1:5173";
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const solicitar = (url, options = {}) =>
+  fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
+
 const server = spawn(process.execPath, ["scripts/dev-all.js"], {
   stdio: "inherit",
   env: process.env,
@@ -23,7 +26,7 @@ async function aguardarResposta(nome, url, timeoutMs = 45000) {
     }
 
     try {
-      const resposta = await fetch(url, { signal: AbortSignal.timeout(2000) });
+      const resposta = await solicitar(url);
       if (resposta.ok) return resposta;
       ultimoErro = "HTTP " + resposta.status;
     } catch (erro) {
@@ -46,7 +49,7 @@ async function executarSmokeTest() {
   assert.equal(health.status, "ok", "A API deve responder com status ok.");
   assert.equal(health.banco, "ok", "A conexão com o MySQL deve responder.");
 
-  const login = await fetch(baseUrl + "/api/admin/login", {
+  const login = await solicitar(baseUrl + "/api/admin/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -57,36 +60,34 @@ async function executarSmokeTest() {
       password: process.env.SMOKE_ADMIN_PASSWORD,
     }),
   });
-  assert.equal(login.status, 200, "O login administrativo deve funcionar.");
+  const loginBody = await login.text();
+  assert.equal(login.status, 200, "O login administrativo deve funcionar: " + loginBody);
   const setCookie = login.headers.get("set-cookie");
   assert.ok(setCookie, "O login deve devolver o cookie de sessão.");
   assert.match(setCookie, /HttpOnly/, "O cookie deve ser HttpOnly.");
   assert.match(setCookie, /SameSite=Strict/, "O cookie deve usar SameSite=Strict.");
   const cookie = setCookie.split(";")[0];
 
-  const sessao = await fetch(baseUrl + "/api/admin/me", {
+  const sessao = await solicitar(baseUrl + "/api/admin/me", {
     headers: { Cookie: cookie },
   });
   assert.equal(sessao.status, 200, "A sessão administrativa deve ser reconhecida.");
 
-  const doadores = await fetch(baseUrl + "/api/doadores", {
+  const doadores = await solicitar(baseUrl + "/api/doadores", {
     headers: { Cookie: cookie },
   });
   assert.equal(doadores.status, 200, "A rota protegida de doadores deve aceitar a sessão.");
   const listaDoadores = await doadores.json();
-  assert.ok(
-    Array.isArray(listaDoadores) && listaDoadores.length > 0,
-    "O seed deve fornecer doadores.",
-  );
+  assert.ok(Array.isArray(listaDoadores) && listaDoadores.length > 0, "O seed deve fornecer doadores.");
 
-  const itens = await fetch(baseUrl + "/api/itens", {
+  const itens = await solicitar(baseUrl + "/api/itens", {
     headers: { Cookie: cookie },
   });
   assert.equal(itens.status, 200, "O catálogo de itens deve carregar após autenticação.");
   const listaItens = await itens.json();
   assert.ok(Array.isArray(listaItens) && listaItens.length > 0, "O seed deve fornecer itens.");
 
-  const semSessao = await fetch(baseUrl + "/api/doacoes");
+  const semSessao = await solicitar(baseUrl + "/api/doacoes");
   assert.equal(semSessao.status, 401, "A rota de doações deve rejeitar usuários sem sessão.");
 
   console.log("Smoke test aprovado: interface, API, MySQL, login, cookie e rotas protegidas.");
