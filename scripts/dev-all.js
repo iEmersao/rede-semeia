@@ -59,8 +59,8 @@ function startProcess(label, command, args, shell = false) {
 }
 
 console.log("Iniciando Rede Semeia...");
-console.log("API: http://localhost:3000");
-console.log("Interface: http://localhost:5173");
+console.log("API: http://127.0.0.1:3000");
+console.log("Interface: http://127.0.0.1:5173");
 console.log("Pressione Ctrl+C para encerrar os dois processos.");
 
 startProcess("API", process.execPath, ["server/index.js"]);

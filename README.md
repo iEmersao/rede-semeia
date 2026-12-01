@@ -68,9 +68,9 @@ Com o MySQL iniciado e o arquivo .env configurado, abra um terminal na pasta do 
 npm run dev:all
 ```
 
-Esse comando inicia a API e a interface ao mesmo tempo. Mantenha o terminal aberto e acesse http://localhost:5173. Para encerrar os dois processos, pressione Ctrl+C.
+Esse comando inicia a API e a interface ao mesmo tempo. Mantenha o terminal aberto e acesse http://127.0.0.1:5173. Para encerrar os dois processos, pressione Ctrl+C.
 
-A API responde em http://localhost:3000/api/health. O indicador no topo da interface deve mostrar API e banco como ok. Se o banco aparecer sem conexão, confira se o serviço MySQL está ativo e se DB_USER, DB_PASSWORD e DB_NAME no .env estão corretos.
+A API responde em http://127.0.0.1:3000/api/health. O indicador no topo da interface deve mostrar API e banco como ok. Se o banco aparecer sem conexão, confira se o serviço MySQL está ativo e se DB_USER, DB_PASSWORD e DB_NAME no .env estão corretos.
 
 Também é possível iniciar os processos separadamente em dois terminais: vp run api para a API e vp dev para a interface.
 

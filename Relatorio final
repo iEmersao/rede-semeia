@@ -56,7 +56,7 @@ Pré-requisitos: Windows com PowerShell, Node.js 22.23.5 (ou superior compatíve
    npm run dev:all
    ```
 
-6. Mantenha o terminal aberto e acesse http://localhost:5173. Para encerrar os dois processos, pressione Ctrl+C.
+6. Mantenha o terminal aberto e acesse http://127.0.0.1:5173. Para encerrar os dois processos, pressione Ctrl+C.
 
 A conta e o segredo presentes em `.env.example` são exclusivos para desenvolvimento local e demonstração acadêmica. Não os reutilize em ambiente público ou de produção.
 
