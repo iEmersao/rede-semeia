@@ -1,120 +1,144 @@
 # Rede Semeia
 
-Aplicação web para organizar doadores e doações de uma ONG comunitária. O projeto integra uma interface em JavaScript com Vite+, uma API Express e um banco MySQL. O nome público do repositório é `rede-semeia`.
-
-O modelo de dados está documentado em [`database/MER.md`](database/MER.md) e implementado em `database/schema.sql`. 
+Aplicação web para organizar doadores e doações de uma ONG comunitária. O projeto integra frontend JavaScript com Vite+, API Express e banco MySQL.
 
 ## Requisitos
 
-- Windows com PowerShell (os comandos de instalação abaixo são para Windows).
-- Vite+ 1.x (`vp`) e internet para instalar as dependências.
+- Node.js 22.18 ou superior e Vite+ 1.x (comando vp).
 - MySQL 8.0 ou superior.
+- Windows com PowerShell nos comandos de instalação abaixo.
 
-O Vite+ pode gerenciar a versão do Node.js usada pelo projeto. Para uma instalação global do `vp` e instruções para outros sistemas, consulte o [guia oficial de instalação do Vite+](https://www.viteplus.dev/guide/).
+Consulte o guia de instalação do Vite+ em https://www.viteplus.dev/guide/ para instalar o comando global vp.
 
-## Preparar o ambiente
+## Preparar o ambiente local
 
-1. Instale o Vite+ globalmente uma vez no PowerShell:
+1. Instale o Vite+ no PowerShell:
 
-   ```powershell
+   ~~~powershell
    irm https://vite.plus/ps1 | iex
-   ```
+   ~~~
 
-   Feche e reabra o terminal e confirme a instalação:
+   Feche e reabra o terminal e confira:
 
-   ```powershell
+   ~~~powershell
    vp --version
-   ```
+   ~~~
 
-2. Clone o repositório e entre na pasta:
+2. Clone o projeto e instale as dependências:
 
-   ```powershell
+   ~~~powershell
    git clone https://github.com/iEmersao/rede-semeia.git
    cd rede-semeia
-   ```
-
-3. Instale as dependências:
-
-   ```powershell
    vp install
-   ```
+   ~~~
 
-4. Inicie o MySQL. Na raiz do projeto, abra o cliente MySQL com o mesmo usuário que será configurado em `.env`:
+3. Inicie o MySQL e carregue o banco local. No cliente MySQL, a partir da pasta do projeto:
 
-   ```powershell
-   mysql -u root -p
-   ```
-
-   No prompt do MySQL, crie o banco e carregue dados fictícios:
-
-   ```sql
+   ~~~sql
    SOURCE database/schema.sql;
    SOURCE database/seed.sql;
-   ```
+   ~~~
 
-   **Atenção:** `database/schema.sql` apaga e recria o banco local `rede_semeia`. Use-o somente no ambiente local de desenvolvimento. Execute `seed.sql` depois do schema e uma vez por carga inicial.
+   **Atenção:** database/schema.sql apaga e recria o banco local rede_semeia. Nunca execute esse arquivo em um banco com dados que deseja preservar.
 
-5. Em outro terminal, crie o arquivo local `.env` a partir do exemplo:
+4. Crie o arquivo local de ambiente:
 
-   ```powershell
+   ~~~powershell
    Copy-Item .env.example .env
-   ```
+   ~~~
 
-   Ajuste `DB_USER` e `DB_PASSWORD` para as credenciais do seu MySQL. O `.env` não deve ser enviado ao GitHub.
+5. Configure a conta de administrador. Execute:
 
-## Executar
+   ~~~powershell
+   npm run admin:hash
+   ~~~
 
-Abra dois terminais na pasta do projeto. No primeiro, inicie a API:
+   Digite uma senha com pelo menos 12 caracteres no prompt oculto. O comando gera um hash scrypt e um segredo JWT aleatório. Copie os valores exibidos para .env, preencha ADMIN_EMAIL com o e-mail administrativo e ajuste DB_USER e DB_PASSWORD para o seu MySQL.
 
-```powershell
+   Não coloque a senha, ADMIN_PASSWORD_HASH, JWT_SECRET ou o arquivo .env no GitHub. O .env já está no .gitignore.
+
+## Executar em desenvolvimento
+
+Abra dois terminais na pasta do projeto.
+
+Terminal 1 — API:
+
+~~~powershell
 vp run api
-```
+~~~
 
-No segundo, inicie a interface:
+Terminal 2 — frontend:
 
-```powershell
+~~~powershell
 vp dev
-```
+~~~
 
-Abra [http://localhost:5173](http://localhost:5173). O painel mostra `Status da API: ok`, a conexão com o banco e a data/hora da última verificação. Para as telas de doadores e doações carregarem os dados, o MySQL precisa estar iniciado e o schema e o seed precisam ter sido aplicados.
+Abra http://localhost:5173, entre pela opção **Área administrativa** e use o e-mail e a senha que configurou. Todas as telas e as rotas de dados exigem uma sessão administrativa.
 
-## Telas
+## Funcionalidades
 
-| Rota             | Função                                     |
-| ---------------- | ------------------------------------------ |
-| `#/doadores`     | Lista, cadastra, edita e exclui doadores.  |
-| `#/doacoes/nova` | Registra uma doação com um ou mais itens.  |
-| `#/doacoes`      | Consulta doações, doadores, datas e itens. |
+| Rota da interface | Função |
+| --- | --- |
+| #/login | Login administrativo |
+| #/doadores | Lista, cadastra, edita e exclui doadores |
+| #/doacoes/nova | Registra uma doação com um ou mais itens |
+| #/doacoes | Consulta doações, doador, data e itens |
 
-O login e a autenticação JWT não fazem parte desta etapa do projeto.
+A sessão usa JWT assinado no servidor, armazenado em cookie HttpOnly, SameSite=Strict e com validade de oito horas. A senha não é armazenada em texto claro: o servidor compara um hash scrypt. Após cinco tentativas inválidas do mesmo IP, o login é temporariamente bloqueado.
 
 ## API
 
-| Método e rota              | Função                                                        |
-| -------------------------- | ------------------------------------------------------------- |
-| `GET /api/health`          | Informa o status da API, do banco e o horário da verificação. |
-| `GET /api/doadores`        | Lista doadores.                                               |
-| `GET /api/doadores/:id`    | Consulta um doador.                                           |
-| `POST /api/doadores`       | Cadastra um doador.                                           |
-| `PUT /api/doadores/:id`    | Atualiza um doador.                                           |
-| `DELETE /api/doadores/:id` | Exclui um doador sem doações associadas.                      |
-| `GET /api/itens`           | Lista itens por categoria.                                    |
-| `GET /api/doacoes`         | Lista doações com doador e itens.                             |
-| `POST /api/doacoes`        | Registra uma doação e seus itens em uma transação.            |
+| Método e rota | Função |
+| --- | --- |
+| GET /api/health | Verifica API e conexão com o banco |
+| POST /api/admin/login | Inicia sessão administrativa |
+| GET /api/admin/me | Consulta a sessão atual |
+| POST /api/admin/logout | Encerra a sessão |
+| GET /api/doadores | Lista doadores (autenticado) |
+| POST /api/doadores | Cadastra doador (autenticado) |
+| PUT /api/doadores/:id | Atualiza doador (autenticado) |
+| DELETE /api/doadores/:id | Exclui doador (autenticado) |
+| GET /api/itens | Lista catálogo de itens (autenticado) |
+| GET /api/doacoes | Lista doações (autenticado) |
+| POST /api/doacoes | Registra doação (autenticado) |
 
-Os exemplos de requisição estão em `api.http` e podem ser usados com a extensão REST Client do VS Code.
+Exemplos de chamadas da API ficam em api.http. Para operações protegidas, faça login antes e mantenha o cookie de sessão no cliente REST.
 
-## Verificações
+## Testes e build
 
-```powershell
-vp check --fix
+~~~
+npm test
 vp check
 vp build
-```
+~~~
 
-O build de produção fica em `dist/`, que é ignorada pelo Git.
+Em produção, o Express entrega os arquivos compilados de dist/ e escuta na porta fornecida por PORT.
+
+## Publicar no Railway
+
+O repositório inclui railway.json com comando de inicialização e verificação de saúde. Para publicar:
+
+1. Crie um projeto no Railway e conecte este repositório GitHub.
+2. Adicione um serviço MySQL ao mesmo projeto.
+3. No serviço da aplicação, configure as variáveis abaixo usando as referências do serviço MySQL:
+
+   - NODE_ENV=production
+   - DB_HOST = MYSQLHOST do serviço MySQL
+   - DB_PORT = MYSQLPORT
+   - DB_USER = MYSQLUSER
+   - DB_PASSWORD = MYSQLPASSWORD
+   - DB_NAME = MYSQLDATABASE
+   - ADMIN_EMAIL = e-mail que será usado para entrar
+   - ADMIN_PASSWORD_HASH e JWT_SECRET = valores gerados localmente com npm run admin:hash
+
+   Configure essas variáveis no painel do Railway, nunca em arquivos versionados.
+
+4. No cliente MySQL remoto, selecione o banco de dados do serviço e execute o conteúdo de database/production.sql. Esse script usa CREATE TABLE IF NOT EXISTS e não apaga tabelas existentes. Não execute database/schema.sql no banco remoto.
+5. Faça o deploy e gere um domínio público para o serviço web.
+6. Abra https://SEU-DOMINIO/api/health e confirme que API e banco respondem. Depois abra o domínio e teste login, cadastro, edição e registro de doações.
+
+O serviço remoto e o banco precisam estar no mesmo projeto/rede, e o banco deve estar inicializado antes de testar o login. A conta administrativa só existe depois de configurar as variáveis de ambiente. Nenhuma senha padrão é criada pelo código.
 
 ## Dados e privacidade
 
-O arquivo `.env.example` contém apenas valores de exemplo; preencha suas credenciais no `.env` local. O `.env` é ignorado pelo Git. Os dados de `database/seed.sql` são fictícios e não devem ser substituídos por dados pessoais reais para esta demonstração.
-
+Os registros em database/seed.sql são fictícios para demonstração. Em produção, não carregue dados pessoais reais no repositório. Faça backup do banco antes de qualquer migração.
