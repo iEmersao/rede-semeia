@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "api": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "admin:hash": "node scripts/gerar-hash-admin.js",
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
@@ -35,4 +37,3 @@
   },
   "packageManager": "npm@12.2.1"
 }
-
