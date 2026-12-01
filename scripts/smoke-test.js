@@ -74,7 +74,10 @@ async function executarSmokeTest() {
   });
   assert.equal(doadores.status, 200, "A rota protegida de doadores deve aceitar a sessão.");
   const listaDoadores = await doadores.json();
-  assert.ok(Array.isArray(listaDoadores) && listaDoadores.length > 0, "O seed deve fornecer doadores.");
+  assert.ok(
+    Array.isArray(listaDoadores) && listaDoadores.length > 0,
+    "O seed deve fornecer doadores.",
+  );
 
   const itens = await fetch(baseUrl + "/api/itens", {
     headers: { Cookie: cookie },
