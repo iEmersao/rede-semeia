@@ -66,11 +66,10 @@ A conta e o segredo presentes em `.env.example` são exclusivos para desenvolvim
 
 | Funciona | Pendente / próxima melhoria |
 | --- | --- |
-| Login administrativo demonstrativo validado no teste integrado: credenciais aceitas, sessão criada e rotas protegidas acessíveis. A sessão usa JWT em cookie HttpOnly. | Comparar o MER reconstruído em `database/MER.md` com o MER original do PIE I e ajustar se houver diferenças. |
-| Rotas de dados protegidas: sem sessão válida, respondem `401`. |  |
-| Cadastro, edição e exclusão de doadores; e-mail duplicado e exclusão de doador com doações são tratados pela API. | Validar visualmente as três telas em navegador local, incluindo a largura de celular. |
-| Registro de doação com um ou mais itens, quantidade, data e observação opcional. O registro é feito em transação. | Como melhoria futura, permitir editar uma doação já registrada. |
-| Listagem de doações com doador, data, itens e quantidades. | Como melhoria futura, oferecer filtros por período e por doador. |
+| Login administrativo demonstrativo validado no teste integrado: credenciais aceitas, sessão criada e rotas protegidas acessíveis. A sessão usa JWT em cookie HttpOnly. |  |
+| Rotas de dados protegidas: sem sessão válida, respondem `401`. | Permitir editar uma doação já registrada. |
+| Cadastro, edição e exclusão de doadores; e-mail duplicado e exclusão de doador com doações são tratados pela API. | Oferecer filtros por período e por doador. |
+| Registro de doação com um ou mais itens, quantidade, data e observação opcional. O registro é feito em transação. |  |
+| Listagem de doações com doador, data, itens e quantidades. |  |
 | Telas com estados de carregamento, lista vazia, mensagens de erro/sucesso e CSS responsivo mobile-first. |  |
 | Testes automatizados de autenticação, formatação/lint e build são executados no GitHub Actions; a integração completa foi validada com MySQL 8.4.13. |  |
-
