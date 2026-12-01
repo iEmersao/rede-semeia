@@ -30,7 +30,7 @@
     "packageManager": {
       "name": "npm",
       "version": "12.2.1",
-      "onFail": "download"
+      "onFail": "warn"
     }
   },
   "engines": {
