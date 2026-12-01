@@ -18,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.head_ref || github.ref }}
+          ref: ${{ github.head_ref || github.ref }}
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -32,7 +32,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add README.md database/MER.md scripts/gerar-hash-admin.js src/pages/login.js src/style.css
             git commit -m "style: apply Vite+ formatter"
-            git push origin HEAD:\${{ github.head_ref }}
+            git push origin HEAD:${{ github.head_ref }}
           fi
       - name: Install dependencies
         run: npm ci
