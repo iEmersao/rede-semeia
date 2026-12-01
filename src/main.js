@@ -56,7 +56,6 @@ async function navegar() {
     if (idNavegacao !== navegacaoAtual) return;
     atualizarMenu(false);
     location.hash = "#/login";
-    await telaLogin(app);
     return;
   }
 
@@ -95,6 +94,8 @@ botaoSair.addEventListener("click", async () => {
   botaoSair.disabled = true;
   try {
     await encerrarSessao();
+  } catch {
+    // Mesmo sem resposta do servidor, remove a interface autenticada e volta ao login.
   } finally {
     atualizarMenu(false);
     location.hash = "#/login";
