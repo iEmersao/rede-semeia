@@ -123,11 +123,11 @@ O repositório inclui railway.json com comando de inicialização e verificaçã
 3. No serviço da aplicação, configure as variáveis abaixo usando as referências do serviço MySQL:
 
    - NODE_ENV=production
-   - DB_HOST = MYSQLHOST do serviço MySQL
-   - DB_PORT = MYSQLPORT
-   - DB_USER = MYSQLUSER
-   - DB_PASSWORD = MYSQLPASSWORD
-   - DB_NAME = MYSQLDATABASE
+   - DB_HOST = `${{MySQL.MYSQLHOST}}`
+   - DB_PORT = `${{MySQL.MYSQLPORT}}`
+   - DB_USER = `${{MySQL.MYSQLUSER}}`
+   - DB_PASSWORD = `${{MySQL.MYSQLPASSWORD}}`
+   - DB_NAME = `${{MySQL.MYSQLDATABASE}}`
    - ADMIN_EMAIL = e-mail que será usado para entrar
    - ADMIN_PASSWORD_HASH e JWT_SECRET = valores gerados localmente com npm run admin:hash
 
