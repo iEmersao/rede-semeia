@@ -10,6 +10,7 @@
     "test": "node --test server/auth.test.js",
     "dev": "vp dev",
     "dev:all": "node scripts/dev-all.js",
+    "smoke:test": "node scripts/smoke-test.js",
     "build": "vp build",
     "preview": "vp preview",
     "check": "vp check",

@@ -14,6 +14,31 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: rede_semeia
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: rede_semeia
+      ADMIN_EMAIL: voluntario@exemplo.com
+      ADMIN_PASSWORD_HASH: 726564652d73656d6569612d64656d6f:e3e247ecc909b0cf399d1f1f90c4c6b50463f29b10ba893482c7294e25ad838aaf72199054de05455195683855790b8c8f4f74a0e4d14a3cc41103026ff2fd39
+      SMOKE_ADMIN_PASSWORD: conectadoa123
+      JWT_SECRET: rede-semeia-local-demo-only-change-me-2026-not-for-production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,6 +62,12 @@ jobs:
           fi
       - name: Test authentication
         run: npm test
+      - name: Initialize temporary MySQL database
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot < database/schema.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot < database/seed.sql
+      - name: Test the running application
+        run: npm run smoke:test
       - name: Check formatting and lint
         run: vp check
       - name: Build production frontend

@@ -4,7 +4,7 @@ Aplicação web para organizar doadores e doações de uma ONG comunitária. O p
 
 ## Requisitos
 
-- Node.js 22.18 ou superior e Vite+ 1.x (comando vp).
+- Node.js 22.23.5 ou superior e Vite+ 1.x (comando vp).
 - MySQL 8.0 ou superior.
 - Windows com PowerShell nos comandos de instalação abaixo.
 

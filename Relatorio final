@@ -40,7 +40,7 @@ Pré-requisitos: Windows com PowerShell, Node.js 22.23.5 (ou superior compatíve
 4. Copie o arquivo de ambiente e ajuste as credenciais do MySQL:
 
    ```powershell
-   Copy-Item .env.example .env
+   if (-not (Test-Path .env)) {\n     Copy-Item .env.example .env\n   }
    ```
 
    Preencha `DB_USER` e `DB_PASSWORD` conforme seu MySQL local. O exemplo já prepara o usuário administrativo de demonstração:
