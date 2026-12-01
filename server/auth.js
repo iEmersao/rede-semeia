@@ -1,14 +1,11 @@
-import {
-  createHmac,
-  randomBytes,
-  scrypt as scryptCallback,
-  timingSafeEqual,
-} from "node:crypto";
+import { createHmac, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 const scrypt = promisify(scryptCallback);
 const TOKEN_TTL_SECONDS = 8 * 60 * 60;
 const HASH_FORMAT = /^[a-f0-9]{32}:[a-f0-9]{128}$/i;
+export const ADMIN_COOKIE_NAME = "rede_semeia_admin";
+
 const FAILED_LOGINS = new Map();
 const MAX_FAILED_LOGINS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
@@ -73,9 +70,7 @@ export async function authenticateAdmin(email, password) {
   if (!config) throw new Error("AUTH_NOT_CONFIGURED");
 
   const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
-  const candidatePassword = typeof password === "string" ? password : "";
-
-  // Scrypt is performed even when the email does not match to reduce timing leakage.
+  const candidatePassword = typeof password === "string" && password.length <= 1024 ? password : "";
   const candidateDigest = await scrypt(candidatePassword, config.salt, config.digest.length);
   const passwordMatches =
     candidateDigest.length === config.digest.length &&
@@ -145,6 +140,59 @@ function verifyAdminToken(token) {
   }
 }
 
+function tokenFromCookie(req) {
+  const cookies = (req.headers.cookie ?? "").split(";");
+  const prefix = ADMIN_COOKIE_NAME + "=";
+  const cookie = cookies.map((part) => part.trim()).find((part) => part.startsWith(prefix));
+  if (!cookie) return null;
+
+  try {
+    return decodeURIComponent(cookie.slice(prefix.length));
+  } catch {
+    return null;
+  }
+}
+
+export function requireSameOrigin(req, res, next) {
+  const origin = req.get("origin");
+  if (!origin) return next();
+
+  try {
+    const originUrl = new URL(origin);
+    const forwardedProtocol = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const protocol = forwardedProtocol || req.protocol;
+    const expectedOrigin = protocol + "://" + req.get("host");
+
+    if (originUrl.origin !== expectedOrigin) {
+      return res.status(403).json({ erro: "Origem da requisição não autorizada." });
+    }
+    return next();
+  } catch {
+    return res.status(403).json({ erro: "Origem da requisição inválida." });
+  }
+}
+
+export function adminCookie(token) {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return (
+    ADMIN_COOKIE_NAME +
+    "=" +
+    encodeURIComponent(token) +
+    "; HttpOnly; SameSite=Strict; Path=/api; Max-Age=" +
+    TOKEN_TTL_SECONDS +
+    secure
+  );
+}
+
+export function clearAdminCookie() {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return (
+    ADMIN_COOKIE_NAME +
+    "=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT" +
+    secure
+  );
+}
+
 export function requireAdmin(req, res, next) {
   if (!isAuthConfigured()) {
     return res.status(503).json({
@@ -154,7 +202,8 @@ export function requireAdmin(req, res, next) {
 
   const authorization = req.get("authorization") ?? "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
-  const admin = match ? verifyAdminToken(match[1]) : null;
+  const token = match ? match[1] : tokenFromCookie(req);
+  const admin = token ? verifyAdminToken(token) : null;
 
   if (!admin) {
     return res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
