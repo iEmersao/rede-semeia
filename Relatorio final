@@ -1,0 +1,74 @@
+# PIE II · Relatório Final
+
+## 1. Identificação
+
+| Campo | Informação |
+| --- | --- |
+| Seu Nome Completo | [preencher somente na cópia entregue à instituição] |
+| ONG/Empresa | Rede Semeia |
+| Link do repositório | https://github.com/iEmersao/rede-semeia |
+
+O repositório está público.
+
+## 2. Como rodar o projeto
+
+Pré-requisitos: Windows com PowerShell, Node.js 22.23.5 (ou superior compatível), Vite+ 1.x e MySQL 8.
+
+1. Instale o Vite+ globalmente pelo PowerShell, conforme o [guia oficial](https://www.viteplus.dev/guide/):
+
+   ```powershell
+   irm https://vite.plus/ps1 | iex
+   ```
+
+2. Clone o repositório e instale as dependências:
+
+   ```powershell
+   git clone https://github.com/iEmersao/rede-semeia.git
+   cd rede-semeia
+   vp install
+   ```
+
+3. Inicie o MySQL. No cliente MySQL, execute na pasta do projeto:
+
+   ```sql
+   SOURCE database/schema.sql;
+   SOURCE database/seed.sql;
+   ```
+
+   Atenção: `database/schema.sql` apaga e recria o banco local `rede_semeia`. Use somente no banco desta atividade, quando puder recriá-lo do zero.
+
+4. Copie o arquivo de ambiente e ajuste as credenciais do MySQL:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Preencha `DB_USER` e `DB_PASSWORD` conforme seu MySQL local. O exemplo já prepara o usuário administrativo de demonstração:
+
+   | Campo | Valor |
+   | --- | --- |
+   | E-mail | voluntario@exemplo.com |
+   | Senha | conectadoa123 |
+
+5. Com o MySQL ativo e o .env configurado, inicie API e frontend juntos:
+
+   ```powershell
+   npm run dev:all
+   ```
+
+6. Mantenha o terminal aberto e acesse http://localhost:5173. Para encerrar os dois processos, pressione Ctrl+C.
+
+A conta e o segredo presentes em `.env.example` são exclusivos para desenvolvimento local e demonstração acadêmica. Não os reutilize em ambiente público ou de produção.
+
+## 3. O que funciona e o que ficou pendente
+
+| Funciona | Pendente / próxima melhoria |
+| --- | --- |
+| Login administrativo demonstrativo e botão Sair. A sessão usa JWT em cookie HttpOnly. | Executar novamente o fluxo completo com o MySQL local do computador usado na entrega e confirmar no painel `API: ok, banco: ok`. |
+| Rotas de dados protegidas: sem sessão válida, respondem `401`. | Fazer a captura final da listagem de doações em largura aproximada de 400 px, caso a plataforma solicite a evidência da Atividade 2. |
+| Cadastro, edição e exclusão de doadores; e-mail duplicado e exclusão de doador com doações são tratados pela API. | Comparar o MER reconstruído em `database/MER.md` com o MER original do PIE I e ajustar se houver diferenças. |
+| Registro de doação com um ou mais itens, quantidade, data e observação opcional. O registro é feito em transação. | Como melhoria futura, permitir editar uma doação já registrada. |
+| Listagem de doações com doador, data, itens e quantidades. | Como melhoria futura, oferecer filtros por período e por doador. |
+| Telas com estados de carregamento, lista vazia, mensagens de erro/sucesso e CSS responsivo mobile-first. | Validar visualmente as três telas em navegador local, incluindo a largura de celular. |
+| Testes automatizados de autenticação, formatação/lint e build são executados no GitHub Actions. | A validação de integração com banco real depende do MySQL local e das credenciais configuradas no arquivo `.env`. |
+

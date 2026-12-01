@@ -1,0 +1,43 @@
+name: Validate Rede Semeia
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - name: Setup Vite+ and install dependencies
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version-file: ".node-version"
+          cache: true
+          run-install: true
+      - name: Format project files before checks
+        run: |
+          vp check --fix
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "style: apply Vite+ formatter"
+            git push origin HEAD:${{ github.head_ref || github.ref_name }}
+          fi
+      - name: Test authentication
+        run: npm test
+      - name: Check formatting and lint
+        run: vp check
+      - name: Build production frontend
+        run: vp build

@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "api": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "admin:hash": "node scripts/gerar-hash-admin.js",
+    "test": "node --test server/auth.test.js",
     "dev": "vp dev",
+    "dev:all": "node scripts/dev-all.js",
     "build": "vp build",
     "preview": "vp preview",
     "check": "vp check",
@@ -27,7 +31,7 @@
     "packageManager": {
       "name": "npm",
       "version": "12.2.1",
-      "onFail": "download"
+      "onFail": "warn"
     }
   },
   "engines": {
@@ -35,4 +39,3 @@
   },
   "packageManager": "npm@12.2.1"
 }
-

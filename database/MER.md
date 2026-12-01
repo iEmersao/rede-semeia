@@ -51,4 +51,3 @@ erDiagram
 - E-mail do doador é opcional, mas, quando informado, não pode se repetir. Telefone e observação também são opcionais.
 
 O arquivo [`schema.sql`](./schema.sql) implementa as entidades, chaves, restrições e regras que o banco consegue garantir.
-
