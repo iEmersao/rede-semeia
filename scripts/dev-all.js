@@ -46,7 +46,10 @@ function startProcess(label, command, args, shell = false) {
     if (stopping) return;
 
     console.error(
-      label + " encerrou (código " + (code ?? signal ?? "desconhecido") + "). Finalizando o outro processo.",
+      label +
+        " encerrou (código " +
+        (code ?? signal ?? "desconhecido") +
+        "). Finalizando o outro processo.",
     );
     process.exitCode = code ?? 1;
     stopAll();
