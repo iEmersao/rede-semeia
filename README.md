@@ -49,7 +49,7 @@ Consulte o guia de instalação do Vite+ em https://www.viteplus.dev/guide/ para
    }
    ```
 
-5. Ajuste `DB_USER` e `DB_PASSWORD` no `.env` para as credenciais do seu MySQL local. O `.env.example` já configura a conta de demonstração do trabalho:
+5. Ajuste `DB_USER` e `DB_PASSWORD` no `.env` para as credenciais do seu MySQL local. O `APP_ORIGIN` já libera somente os endereços locais `127.0.0.1:5173` e `localhost:5173` para os formulários protegidos. O `.env.example` já configura a conta de demonstração do trabalho:
 
    | Campo  | Valor                    |
    | ------ | ------------------------ |

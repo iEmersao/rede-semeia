@@ -159,6 +159,18 @@ export function requireSameOrigin(req, res, next) {
 
   try {
     const originUrl = new URL(origin);
+    const configuredOrigins = process.env.APP_ORIGIN?.split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+
+    if (configuredOrigins?.length) {
+      const allowedOrigins = configuredOrigins.map((value) => new URL(value).origin);
+      if (!allowedOrigins.includes(originUrl.origin)) {
+        return res.status(403).json({ erro: "Origem da requisição não autorizada." });
+      }
+      return next();
+    }
+
     const forwardedProtocol = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
     const protocol = forwardedProtocol || req.protocol;
     const expectedOrigin = protocol + "://" + req.get("host");

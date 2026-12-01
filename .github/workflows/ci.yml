@@ -35,6 +35,7 @@ jobs:
       DB_USER: root
       DB_PASSWORD: root
       DB_NAME: rede_semeia
+      APP_ORIGIN: http://127.0.0.1:5173,http://localhost:5173
       ADMIN_EMAIL: voluntario@exemplo.com
       ADMIN_PASSWORD_HASH: 726564652d73656d6569612d64656d6f:e3e247ecc909b0cf399d1f1f90c4c6b50463f29b10ba893482c7294e25ad838aaf72199054de05455195683855790b8c8f4f74a0e4d14a3cc41103026ff2fd39
       SMOKE_ADMIN_PASSWORD: conectadoa123

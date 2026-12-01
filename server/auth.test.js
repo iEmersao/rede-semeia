@@ -86,6 +86,33 @@ void test("bloqueia login após cinco tentativas inválidas", () => {
   assert.equal(auth.getLoginAvailability(ip).blocked, false);
 });
 
+void test("aceita a origem local permitida quando a API está atrás do proxy do frontend", () => {
+  const configuracaoAnterior = process.env.APP_ORIGIN;
+  process.env.APP_ORIGIN = "http://127.0.0.1:5173,http://localhost:5173";
+  const req = {
+    protocol: "http",
+    get(name) {
+      const header = name.toLowerCase();
+      if (header === "origin") return "http://127.0.0.1:5173";
+      if (header === "host") return "127.0.0.1:3000";
+      return undefined;
+    },
+  };
+  const res = responseFake();
+  let passou = false;
+
+  try {
+    auth.requireSameOrigin(req, res, () => {
+      passou = true;
+    });
+    assert.equal(passou, true);
+    assert.equal(res.statusCode, 200);
+  } finally {
+    if (configuracaoAnterior === undefined) delete process.env.APP_ORIGIN;
+    else process.env.APP_ORIGIN = configuracaoAnterior;
+  }
+});
+
 void test("rejeita origem diferente do host da aplicação", () => {
   const req = {
     protocol: "https",
