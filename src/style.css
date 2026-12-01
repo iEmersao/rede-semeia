@@ -429,3 +429,97 @@ button:disabled {
     margin-left: 16px;
   }
 }
+
+
+/* Acesso administrativo */
+.acoes-conta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.acoes-conta a {
+  color: #e7d9ba;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+button.botao-sair {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-color: #d9e2d5;
+  background: transparent;
+  color: #fff;
+}
+
+.login-pagina {
+  width: min(100%, 480px);
+  margin: 32px auto 48px;
+}
+
+.login-intro {
+  margin-bottom: 20px;
+}
+
+.login-intro h1 {
+  margin: 10px 0 8px;
+}
+
+.login-intro p,
+.login-nota {
+  color: var(--cor-suave);
+}
+
+.login-selo {
+  display: inline-block;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: var(--cor-primaria);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.login-cartao {
+  display: grid;
+  gap: 4px;
+  box-shadow: 0 12px 34px rgb(38 55 45 / 7%);
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.login-nota {
+  text-align: center;
+  font-size: 0.875rem;
+  margin-top: 16px;
+}
+
+@media (min-width: 720px) {
+  .acoes-conta {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .topo nav {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .acoes-conta {
+    margin-top: 0;
+  }
+}
